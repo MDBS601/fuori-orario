@@ -131,7 +131,9 @@ document.getElementById("reminderBtn").onclick=()=>modal("PROMEMORIA DELLE 18:00
 let deferredPrompt;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
 document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else modal("AGGIUNGI ALLA HOME","In Safari su iPhone: Condividi → Aggiungi alla schermata Home.")};
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+ navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{});
+}
 render();
 </script>
 </body></html>
