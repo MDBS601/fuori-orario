@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#202a3a">
+<meta name="description" content="Un piccolo mazzo per ricordarti che il tempo libero non è una risorsa infinita.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Fuori Orario</title>
+<style>
+:root{--navy:#202a3a;--cream:#f6f0e3;--gold:#d7b56d;--red:#c75b46;--green:#4c8a72;--muted:#758091}
+*{box-sizing:border-box} body{margin:0;background:var(--navy);color:var(--cream);font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh}
+main{width:min(100%,520px);margin:auto;padding:calc(22px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.kicker{font-size:11px;letter-spacing:.13em;color:var(--gold);font-weight:800}.month{font-size:12px;color:#c5cbd3}
+h1{font-size:clamp(34px,10vw,52px);line-height:.95;letter-spacing:-.055em;margin:8px 0 8px}
+.sub{color:#c5cbd3;margin:0 0 22px;font-size:14px}
+.card{background:var(--cream);color:var(--navy);border:2px solid var(--gold);border-radius:22px;padding:22px;box-shadow:0 12px 30px #0003;position:relative;overflow:hidden}
+.card:before,.card:after{content:"✦";position:absolute;color:var(--red);font-size:18px}.card:before{top:12px;left:14px}.card:after{top:12px;right:14px}
+.cardtop{text-align:center;font-size:10px;font-weight:900;letter-spacing:.12em;margin-top:2px}
+.clock{width:78px;height:78px;border:3px solid var(--navy);border-radius:50%;margin:18px auto 12px;display:grid;place-items:center;position:relative;font-size:34px}
+.card h2{text-align:center;font-size:23px;margin:0 0 8px;letter-spacing:-.03em}
+.card p{text-align:center;font-size:14px;line-height:1.45;margin:0 auto;max-width:330px}
+.rule{height:1px;background:var(--gold);margin:18px 0 12px}
+.number{text-align:center;font-weight:900;font-size:13px;letter-spacing:.12em}
+.counter{margin:20px 0 8px;display:flex;align-items:end;justify-content:space-between}
+.counter strong{font-size:34px;letter-spacing:-.05em}.counter span{font-size:11px;color:#c5cbd3;font-weight:800;letter-spacing:.08em}
+.track{height:9px;border-radius:20px;background:#ffffff25;overflow:hidden;display:flex;gap:3px}
+.segment{flex:1;background:var(--green);border-radius:8px}.segment.used{background:#ffffff24}
+.actions{display:grid;gap:11px;margin-top:22px}
+button{border:0;border-radius:15px;padding:17px 16px;font:800 16px inherit;cursor:pointer;min-height:58px}
+button:active{transform:scale(.985)}
+.primary{background:#4c8a72;color:white}.secondary{background:#f0d9bd;color:#70452c}
+button small{display:block;font-size:11px;font-weight:500;opacity:.85;margin-top:4px}
+.panel{background:#ffffff0d;border:1px solid #ffffff20;border-radius:17px;padding:16px;margin-top:16px}
+.panel h3{margin:0 0 9px;font-size:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#ffffff0b;border-radius:12px;padding:12px}.stat b{display:block;font-size:24px}.stat span{font-size:11px;color:#c5cbd3}
+.note{font-size:12px;line-height:1.5;color:#c5cbd3;margin:14px 2px 0}
+.footer{display:flex;justify-content:space-between;gap:12px;margin-top:16px;flex-wrap:wrap}
+.linkbtn{background:transparent;color:var(--gold);padding:8px 0;min-height:auto;font-size:12px}
+.overlay{position:fixed;inset:0;background:#101722d9;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+.overlay.show{display:flex}.modal{background:var(--cream);color:var(--navy);border-radius:20px;padding:23px;max-width:390px;width:100%;text-align:center}
+.modal h2{margin:0 0 8px}.modal p{line-height:1.5;font-size:14px}.modal button{width:100%;margin-top:8px}
+input{width:72px;background:#ffffff12;border:1px solid #ffffff35;border-radius:8px;color:white;padding:7px;font:inherit}
+@media(min-width:520px){main{padding-top:32px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="kicker">EDIZIONE LIMITATA · WORK LIFE BALANCE</div><div class="month" id="monthLabel"></div></header>
+<h1>FUORI<br>ORARIO.</h1>
+<p class="sub">Il lavoro può aspettare. A volte persino fino a domani.</p>
+
+<section class="card" id="playingCard" aria-live="polite">
+  <div class="cardtop">IL TUO MAZZO PERSONALE</div>
+  <div class="clock" id="cardIcon">◷</div>
+  <h2 id="cardTitle">CARTA STRAORDINARIO</h2>
+  <p id="cardText">Una carta. Un'ora in più. Una serata in meno.<br>Usala solo quando serve davvero.</p>
+  <div class="rule"></div>
+  <div class="number" id="cardNumber">10 CARTE DISPONIBILI</div>
+</section>
+
+<div class="counter"><strong><span id="remaining">10</span><small style="font-size:15px;font-weight:700"> / 10</small></strong><span>CARTE RIMASTE</span></div>
+<div class="track" id="track" aria-label="Carte rimaste"></div>
+
+<div class="actions">
+  <button class="primary" id="stopBtn">STACCO!<small>La carta resta nel mazzo. La serata è tua.</small></button>
+  <button class="secondary" id="playBtn">GIOCO LA CARTA<small>Mi concedo un'ora extra. Consumo una carta.</small></button>
+</div>
+
+<section class="panel">
+  <h3>IL TABELLINO DEL MESE</h3>
+  <div class="stats">
+    <div class="stat"><b id="stops">0</b><span>VOLTE CHE HAI STACCATO</span></div>
+    <div class="stat"><b id="plays">0</b><span>CARTE GIOCATE</span></div>
+  </div>
+</section>
+<p class="note" id="status">Le carte si ricaricano il primo giorno di ogni mese. Una carta vale al massimo 60 minuti extra.</p>
+<div class="footer">
+  <button class="linkbtn" id="installBtn" hidden>＋ INSTALLA APP</button>
+  <button class="linkbtn" id="reminderBtn">PROMEMORIA E IMPOSTAZIONI</button>
+  <button class="linkbtn" id="resetBtn">AZZERA DATI</button>
+</div>
+</main>
+
+<div class="overlay" id="overlay">
+ <div class="modal">
+  <h2 id="modalTitle">Hai staccato!</h2><p id="modalText">La carta resta nel mazzo. Il tempo libero è una cosa seria.</p>
+  <button class="primary" id="closeModal">CONTINUA LA TUA SERATA</button>
+ </div>
+</div>
+<script>
+const TOTAL=10, KEY="fuori-orario-v1";
+const monthKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
+const fresh=()=>({month:monthKey(),remaining:TOTAL,stops:0,plays:0,playedAt:null});
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){data=fresh()}
+if(data.month!==monthKey()) data=fresh();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function render(){
+ document.getElementById("monthLabel").textContent=new Date().toLocaleDateString("it-IT",{month:"long",year:"numeric"}).toUpperCase();
+ document.getElementById("remaining").textContent=data.remaining;
+ document.getElementById("stops").textContent=data.stops;
+ document.getElementById("plays").textContent=data.plays;
+ document.getElementById("cardNumber").textContent=`${data.remaining} ${data.remaining===1?"CARTA DISPONIBILE":"CARTE DISPONIBILI"}`;
+ document.getElementById("track").innerHTML=Array.from({length:TOTAL},(_,i)=>`<span class="segment ${i>=data.remaining?"used":""}"></span>`).join("");
+ const status=data.remaining===0?"Hai esaurito le carte. Per questo mese, gli straordinari non sono più nel mazzo.":`Le carte si ricaricano il primo giorno di ogni mese. Una carta vale al massimo 60 minuti extra.`;
+ document.getElementById("status").textContent=status;
+ document.getElementById("playBtn").disabled=data.remaining===0;
+ document.getElementById("playBtn").style.opacity=data.remaining===0?".45":"1";
+}
+function modal(title,text){document.getElementById("modalTitle").textContent=title;document.getElementById("modalText").textContent=text;document.getElementById("overlay").classList.add("show")}
+document.getElementById("stopBtn").onclick=()=>{data.stops++;data.playedAt=null;save();document.getElementById("cardIcon").textContent="☀";document.getElementById("cardTitle").textContent="HAI STACCATO IN ORARIO.";document.getElementById("cardText").textContent="Hai scelto di fermarti. La carta resta nel mazzo. La serata è tua.";document.getElementById("cardNumber").textContent="IL TEMPO LIBERO NON È STRAORDINARIO.";modal("NON OGGI. HAI STACCATO!","Hai scelto di fermarti. La carta resta nel mazzo. Goditi la serata.")};
+document.getElementById("playBtn").onclick=()=>{if(!data.remaining)return;data.remaining--;data.plays++;data.playedAt=Date.now();save();document.getElementById("cardIcon").textContent="◷";document.getElementById("cardTitle").textContent="CARTA GIOCATA";document.getElementById("cardText").textContent="Un'ora extra. Poi si chiude tutto. Niente proroghe.";document.getElementById("cardNumber").textContent=`${data.remaining} CARTE RIMASTE`;modal("CARTA SPESA!","Hai guadagnato un'ora di lavoro. Alle 19:00 si chiude: anche gli straordinari hanno un fischio finale.")};
+document.getElementById("closeModal").onclick=()=>document.getElementById("overlay").classList.remove("show");
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Vuoi cancellare contatore e statistiche?")){data=fresh();save();location.reload()}};
+document.getElementById("reminderBtn").onclick=()=>modal("PROMEMORIA DELLE 18:00","Su iPhone: apri Comandi → Automazione → Ora del giorno → 18:00 → ogni giorno lavorativo. Aggiungi l'azione “Apri URL” e incolla l'indirizzo di questa app. Per il promemoria delle 19:00 crea una seconda automazione.");
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
+document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}else modal("AGGIUNGI ALLA HOME","In Safari su iPhone: Condividi → Aggiungi alla schermata Home.")};
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
