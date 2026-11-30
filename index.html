@@ -114,7 +114,19 @@ function modal(title,text){document.getElementById("modalTitle").textContent=tit
 document.getElementById("stopBtn").onclick=()=>{data.stops++;data.playedAt=null;save();document.getElementById("cardIcon").textContent="☀";document.getElementById("cardTitle").textContent="HAI STACCATO IN ORARIO.";document.getElementById("cardText").textContent="Hai scelto di fermarti. La carta resta nel mazzo. La serata è tua.";document.getElementById("cardNumber").textContent="IL TEMPO LIBERO NON È STRAORDINARIO.";modal("NON OGGI. HAI STACCATO!","Hai scelto di fermarti. La carta resta nel mazzo. Goditi la serata.")};
 document.getElementById("playBtn").onclick=()=>{if(!data.remaining)return;data.remaining--;data.plays++;data.playedAt=Date.now();save();document.getElementById("cardIcon").textContent="◷";document.getElementById("cardTitle").textContent="CARTA GIOCATA";document.getElementById("cardText").textContent="Un'ora extra. Poi si chiude tutto. Niente proroghe.";document.getElementById("cardNumber").textContent=`${data.remaining} CARTE RIMASTE`;modal("CARTA SPESA!","Hai guadagnato un'ora di lavoro. Alle 19:00 si chiude: anche gli straordinari hanno un fischio finale.")};
 document.getElementById("closeModal").onclick=()=>document.getElementById("overlay").classList.remove("show");
-document.getElementById("resetBtn").onclick=()=>{if(confirm("Vuoi cancellare contatore e statistiche?")){data=fresh();save();location.reload()}};
+document.getElementById("resetBtn").onclick=()=>{
+ const pin=prompt("Inserisci il PIN amministratore:");
+ if(pin===null)return;
+ if(pin!=="0105"){
+  alert("PIN errato. Azzeramento annullato.");
+  return;
+ }
+ if(confirm("PIN corretto. Vuoi davvero cancellare contatore e statistiche?")){
+  data=fresh();
+  save();
+  location.reload();
+ }
+};
 document.getElementById("reminderBtn").onclick=()=>modal("PROMEMORIA DELLE 18:00","Su iPhone: apri Comandi → Automazione → Ora del giorno → 18:00 → ogni giorno lavorativo. Aggiungi l'azione “Apri URL” e incolla l'indirizzo di questa app. Per il promemoria delle 19:00 crea una seconda automazione.");
 let deferredPrompt;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
